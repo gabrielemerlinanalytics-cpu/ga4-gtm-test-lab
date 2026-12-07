@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Demo Shop - Tracking Test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui;max-width:640px;margin:2rem auto;padding:0 1rem}button{margin:.25rem;padding:.6rem 1rem;cursor:pointer}#cb{position:fixed;bottom:0;left:0;right:0;background:#222;color:#fff;padding:1rem;text-align:center}</style>
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+// Consent Mode v2: default DENIED, prima di GTM
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
+gtag('set','ads_data_redaction',true);
+// Se l'utente ha già scelto, ripristina
+try{var c=localStorage.getItem('cs');if(c)gtag('consent','update',JSON.parse(c))}catch(e){}
+</script>
+<!-- Sostituisci GTM-XXXXXXX -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
+</head><body>
+<h1>Demo Shop</h1><p>Pagina di test per GTM / sGTM / GA4 DebugView.</p>
+<button onclick="ev('view_item')">view_item</button>
+<button onclick="ev('add_to_cart')">add_to_cart</button>
+<button onclick="ev('begin_checkout')">begin_checkout</button>
+<button onclick="ev('purchase')">purchase</button>
+<button onclick="ev('generate_lead')">generate_lead</button>
+<div id="cb">Usiamo cookie per analytics e pubblicità.
+<button onclick="cs(1)">Accetta</button><button onclick="cs(0)">Rifiuta</button></div>
+<script>
+var item={item_id:'SKU_123',item_name:'Scarpe Test',price:79.9,quantity:1,item_category:'Calzature'};
+function ev(n){
+  dataLayer.push({ecommerce:null});
+  var e={event:n};
+  if(n==='generate_lead'){e.form_id='contact';e.value=10;e.currency='EUR'}
+  else{e.ecommerce={currency:'EUR',value:79.9,items:[item]};
+    if(n==='purchase')e.ecommerce.transaction_id='T_'+Date.now()}
+  dataLayer.push(e);
+}
+function cs(ok){var s=ok?'granted':'denied';
+  var o={ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s};
+  gtag('consent','update',o);localStorage.setItem('cs',JSON.stringify(o));
+  dataLayer.push({event:'consent_update'});document.getElementById('cb').remove()}
+</script><h3>dataLayer live log</h3><pre id="log" style="background:#111;color:#0f0;padding:1rem;height:220px;overflow:auto;font-size:12px"></pre>
+<script>
+(function(){var p=document.getElementById('log');
+function f(a){return (a&&typeof a.length==='number'&&typeof a!=='string')?Array.from(a):a}
+function w(a){try{p.textContent+=new Date().toLocaleTimeString()+'  '+JSON.stringify(f(a))+'\n';p.scrollTop=p.scrollHeight}catch(e){}}
+dataLayer.forEach(w);
+var o=dataLayer.push.bind(dataLayer);
+dataLayer.push=function(){for(var i=0;i<arguments.length;i++)w(arguments[i]);return o.apply(null,arguments)};
+})();
+</script>
+</body></html>

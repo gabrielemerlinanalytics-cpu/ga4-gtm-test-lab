@@ -1,48 +1,66 @@
-<!DOCTYPE html>
-<html lang="it"><head><meta charset="utf-8"><title>Demo Shop - Tracking Test</title>
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{font-family:system-ui;max-width:640px;margin:2rem auto;padding:0 1rem}button{margin:.25rem;padding:.6rem 1rem;cursor:pointer}#cb{position:fixed;bottom:0;left:0;right:0;background:#222;color:#fff;padding:1rem;text-align:center}</style>
+<title>Maison Test – Demo Shop</title>
+<style>
+:root{--bg:#faf8f5;--ink:#1c1c1c;--mut:#777;--acc:#1c1c1c;--line:#e4dfd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 28px;border-bottom:1px solid var(--line)}
+header b{letter-spacing:.2em;cursor:pointer}header button{margin-left:8px}
+main{max-width:900px;margin:0 auto;padding:28px;padding-bottom:300px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);padding:16px;cursor:pointer}
+.img{height:110px;background:linear-gradient(135deg,#d9cfc2,#efe9e0);margin-bottom:10px}
+button{background:var(--acc);color:#fff;border:0;padding:9px 16px;cursor:pointer;font:inherit}
+button.alt{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+#cmp{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);padding:14px 28px;z-index:9;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#dbg{position:fixed;right:0;bottom:0;width:380px;max-width:100%;height:260px;overflow:auto;background:#111;color:#9f9;font:11px/1.4 monospace;padding:8px;z-index:8;white-space:pre-wrap}
+#dbg i{color:#fc6;font-style:normal}
+</style>
 <script>
+/* === CONFIG: sostituisci con i tuoi valori === */
+const CFG={GTM_ID:'GTM-XXXXXXX',TAGGING_DOMAIN:'' /* es. 'sgtm.tuodominio.it' per caricare gtm.js in first-party */};
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
-// Consent Mode v2: default DENIED, prima di GTM
+/* Consent Mode v2: default DENIED prima di GTM */
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});
-gtag('set','ads_data_redaction',true);
-// Se l'utente ha già scelto, ripristina
-try{var c=localStorage.getItem('cs');if(c)gtag('consent','update',JSON.parse(c))}catch(e){}
-</script>
-<!-- Sostituisci GTM-XXXXXXX -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','GTM-XXXXXXX');</script>
-</head><body>
-<h1>Demo Shop</h1><p>Pagina di test per GTM / sGTM / GA4 DebugView.</p>
-<button onclick="ev('view_item')">view_item</button>
-<button onclick="ev('add_to_cart')">add_to_cart</button>
-<button onclick="ev('begin_checkout')">begin_checkout</button>
-<button onclick="ev('purchase')">purchase</button>
-<button onclick="ev('generate_lead')">generate_lead</button>
-<div id="cb">Usiamo cookie per analytics e pubblicità.
-<button onclick="cs(1)">Accetta</button><button onclick="cs(0)">Rifiuta</button></div>
+let saved=null;try{saved=localStorage.getItem('cmp')}catch(e){}
+if(saved==='granted')gtag('consent','update',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'});
+/* Pannello debug: logga ogni push (prima del wrap di GTM) */
+const _push=dataLayer.push.bind(dataLayer);
+dataLayer.push=function(){const a=arguments[0];try{const el=document.getElementById('dbg');if(el){const isG=Object.prototype.toString.call(a)==='[object Arguments]';el.insertAdjacentHTML('afterbegin','<i>'+(isG?'gtag ':'dl ')+new Date().toLocaleTimeString()+'</i> '+JSON.stringify(isG?Array.from(a):a,null,1).replace(/</g,'&lt;')+'\n\n')}}catch(e){}return _push.apply(null,arguments)};
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://'+(CFG.TAGGING_DOMAIN||'www.googletagmanager.com')+'/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer',CFG.GTM_ID);
+</script></head>
+<body>
+<header><b onclick="go('home')">MAISON TEST</b><div><button class="alt" onclick="login()">Login (test)</button><button class="alt" onclick="go('cart')">Carrello (<span id="n">0</span>)</button></div></header>
+<main id="app"></main>
+<pre id="dbg"></pre>
+<div id="cmp"><span>Usiamo cookie per analisi e marketing (banner di test, Consent Mode v2).</span><span><button class="alt" onclick="consent(false)">Rifiuta</button> <button onclick="consent(true)">Accetta</button></span></div>
 <script>
-var item={item_id:'SKU_123',item_name:'Scarpe Test',price:79.9,quantity:1,item_category:'Calzature'};
-function ev(n){
-  dataLayer.push({ecommerce:null});
-  var e={event:n};
-  if(n==='generate_lead'){e.form_id='contact';e.value=10;e.currency='EUR'}
-  else{e.ecommerce={currency:'EUR',value:79.9,items:[item]};
-    if(n==='purchase')e.ecommerce.transaction_id='T_'+Date.now()}
-  dataLayer.push(e);
-}
-function cs(ok){var s=ok?'granted':'denied';
-  var o={ad_storage:s,ad_user_data:s,ad_personalization:s,analytics_storage:s};
-  gtag('consent','update',o);localStorage.setItem('cs',JSON.stringify(o));
-  dataLayer.push({event:'consent_update'});document.getElementById('cb').remove()}
-</script><h3>dataLayer live log</h3><pre id="log" style="background:#111;color:#0f0;padding:1rem;height:220px;overflow:auto;font-size:12px"></pre>
-<script>
-(function(){var p=document.getElementById('log');
-function f(a){return (a&&typeof a.length==='number'&&typeof a!=='string')?Array.from(a):a}
-function w(a){try{p.textContent+=new Date().toLocaleTimeString()+'  '+JSON.stringify(f(a))+'\n';p.scrollTop=p.scrollHeight}catch(e){}}
-dataLayer.forEach(w);
-var o=dataLayer.push.bind(dataLayer);
-dataLayer.push=function(){for(var i=0;i<arguments.length;i++)w(arguments[i]);return o.apply(null,arguments)};
-})();
-</script>
-</body></html>
+const P=[{item_id:'SKU001',item_name:'Borsa Milano',item_brand:'Maison Test',item_category:'Borse',price:240},
+{item_id:'SKU002',item_name:'Sciarpa Seta',item_brand:'Maison Test',item_category:'Accessori',price:95},
+{item_id:'SKU003',item_name:'Occhiali Lido',item_brand:'Maison Test',item_category:'Accessori',price:180},
+{item_id:'SKU004',item_name:'Portafoglio Torino',item_brand:'Maison Test',item_category:'Borse',price:120}];
+let cart=[],cur='home';const $=s=>document.querySelector(s);
+const eur=n=>n.toFixed(2)+' €';
+const total=()=>cart.reduce((t,i)=>t+i.price*i.quantity,0);
+function ec(event,data){dataLayer.push({ecommerce:null});dataLayer.push({event,ecommerce:Object.assign({currency:'EUR'},data)})}
+function consent(ok){const v=ok?'granted':'denied';gtag('consent','update',{ad_storage:v,ad_user_data:v,ad_personalization:v,analytics_storage:v});try{localStorage.setItem('cmp',v)}catch(e){}$('#cmp').style.display='none';dataLayer.push({event:'consent_choice',consent_status:v})}
+if(saved)$('#cmp').style.display='none';
+function login(){dataLayer.push({event:'login',method:'test',user_id:'test_user_001'})}
+function go(v,id){cur=v;const app=$('#app');let t=v;
+ if(v==='home'){app.innerHTML='<h2>Novità</h2><div class="grid">'+P.map(p=>`<div class="card" onclick="go('pdp','${p.item_id}')"><div class="img"></div><b>${p.item_name}</b><br>${eur(p.price)}</div>`).join('')+'</div>';
+  ec('view_item_list',{item_list_id:'home',item_list_name:'Novità',items:P.map((p,i)=>({...p,index:i,item_list_id:'home',item_list_name:'Novità'}))})}
+ if(v==='pdp'){const p=P.find(x=>x.item_id===id);ec('select_item',{item_list_id:'home',item_list_name:'Novità',items:[p]});
+  app.innerHTML=`<div class="img" style="height:220px"></div><h2>${p.item_name}</h2><p>${eur(p.price)}</p><button onclick="add('${id}')">Aggiungi al carrello</button>`;ec('view_item',{value:p.price,items:[p]});t=p.item_name}
+ if(v==='cart'){app.innerHTML='<h2>Carrello</h2>'+(cart.map(i=>`<div class="row"><span>${i.item_name} × ${i.quantity}</span><span>${eur(i.price*i.quantity)} <button class="alt" onclick="rm('${i.item_id}')">×</button></span></div>`).join('')||'<p>Vuoto</p>')+`<p><b>Totale ${eur(total())}</b></p>`+(cart.length?'<button onclick="go(\'checkout\')">Checkout</button>':'');
+  ec('view_cart',{value:total(),items:cart})}
+ if(v==='checkout'){app.innerHTML=`<h2>Checkout</h2><p>Totale ${eur(total())}</p><button class="alt" onclick="pay()">Seleziona pagamento (carta test)</button> <button onclick="buy()">Conferma ordine</button>`;ec('begin_checkout',{value:total(),items:cart})}
+ if(v==='thanks'){app.innerHTML='<h2>Grazie!</h2><p>Ordine di test confermato.</p>';t='Conferma ordine'}
+ dataLayer.push({event:'virtual_page_view',page_path:'/'+v+(id?'/'+id:''),page_title:t});window.scrollTo(0,0)}
+function add(id){const p=P.find(x=>x.item_id===id),c=cart.find(x=>x.item_id===id);c?c.quantity++:cart.push({...p,quantity:1});$('#n').textContent=cart.reduce((n,i)=>n+i.quantity,0);ec('add_to_cart',{value:p.price,items:[{...p,quantity:1}]})}
+function rm(id){const c=cart.find(x=>x.item_id===id);cart=cart.filter(x=>x.item_id!==id);$('#n').textContent=cart.reduce((n,i)=>n+i.quantity,0);ec('remove_from_cart',{value:c.price*c.quantity,items:[c]});go('cart')}
+function pay(){ec('add_payment_info',{value:total(),payment_type:'credit_card',items:cart})}
+function buy(){const tid='T'+Date.now();ec('purchase',{transaction_id:tid,value:total()+5,tax:0,shipping:5,items:cart});cart=[];$('#n').textContent=0;go('thanks')}
+go('home');
+</script></body></html>
